@@ -1,26 +1,29 @@
-# bridgedeck-vision-pipeline
+# Bridge-Deck Vision Pipeline: Camera-Based Vibration Analysis (Sensors 2026)
 
-Gated re-analysis of the 2025 wind-tunnel bridge-deck camera recordings (3 x Sony RX10 IV, AprilTags, ROS1 bags)
-and the 2024/2025 laser sessions. One pipeline, one results ledger, three consumers:
-Paper 2A (MDPI Sensors), Paper 2B (Elsevier Measurement) and the dissertation chapters.
+Analysis pipeline behind the camera results in
 
-## Rules
-1. Raw data stays where it is and is read-only (`config/paths.yaml`; `paths.assert_not_input` guards writes).
-2. A stage may start only after the previous stage's gate passes. Gate criteria are written before the stage runs.
-3. A mismatch with published numbers is a finding. Never tune a parameter until it agrees.
-4. Manuscript numbers come from `results/ledger.csv` (to be created in stage S3), never typed by hand.
-5. Camera intrinsics: use the values stored in the bags' `camera_info` (identical to `omrpr_fin/config/pipeline_config.yaml`).
-   They are never selected or adjusted by laser agreement. (Owner decision 2026-10-16.)
+> A. Ajmal, J. Won, C. Shim, "Camera-Based Vibration Measurement of a Wind-Tunnel Bridge-Deck Model: Acquisition Performance and Spectral Characterization," *Sensors*, 2026. [doi:10.3390/s26237647](https://doi.org/10.3390/s26237647)
 
-## Setup (once)
+It re-analyses wind-tunnel recordings of a bridge-deck model, made with **3 × Sony RX10 IV cameras tracking AprilTag markers** (ROS1 bags), against laser displacement references. It quantifies how **frame timing, dropped frames and detection completeness** affect the frequency and amplitude estimates of camera-based vibration measurement.
+
+**Status:** the stages used for the published paper are complete. Work for a follow-up paper continues on this branch. Raw recordings are not public; paths are set in `config/paths.yaml`.
+
+## Approach
+
+- **Staged and gated:** each stage (S1 timing census → S2 detection → S3 estimators → S4 pose chain → S5 laser → S6 comparison → S7 figures) runs only after the previous stage's written acceptance check passes.
+- **Single source of numbers:** manuscript values come from `results/ledger.csv` and are checked automatically (`scripts/check_number_ledger.py`); nothing is typed by hand.
+- **No tuning toward the reference:** camera intrinsics come from the recordings' `camera_info`; parameters are never adjusted to improve agreement with the laser.
+
+![Camera vs. laser alignment example](analysis/paper2b/exploratory/forced_alignment/clean_plots/clean_forced_alignment_rpm140_cam1_bending.png)
+
+## Run
+
 ```bash
-cd /mnt/space/adev/projects/active/bridgedeck-vision-pipeline
-uv sync                 # creates .venv from pyproject.toml / uv.lock (Python 3.12)
-uv run pytest -q        # 3 tests
+git clone https://github.com/ammarajmal/paper2b-sensors-analysis.git && cd paper2b-sensors-analysis
+uv sync          # Python 3.12
+uv run pytest -q
 uv run bvp --help
 ```
-Without uv: `python3.12 -m venv .venv && .venv/bin/pip install -r requirements.txt && .venv/bin/pip install -e .`
-`requirements.txt` is exported from `uv.lock` (`uv export --no-hashes --no-emit-project > requirements.txt`).
 
 ## Layout
 | Path | Purpose |
@@ -33,6 +36,7 @@ Without uv: `python3.12 -m venv .venv && .venv/bin/pip install -r requirements.t
 | `docs/` | decisions, reference audit of the older code, stage plan |
 | `tests/` | pytest |
 
-## Stages
-S1 timing census (done, matches earlier extraction) -> S1b static bags -> S2 detection -> S3 estimators -> S4 pose chain -> S5 laser -> S6 comparison -> S7 figures/ledger.
-See `docs/STAGE_PLAN.md`.
+## Author
+
+**Ammar Ajmal**, PhD (Chung-Ang University, Seoul), Robotics Perception & Computer Vision Engineer
+[LinkedIn](https://www.linkedin.com/in/ammarajmal) · [Google Scholar](https://scholar.google.com/citations?user=x70zFbcAAAAJ) · [GitHub](https://github.com/ammarajmal)
