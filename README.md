@@ -19,7 +19,7 @@ It re-analyses wind-tunnel recordings of a bridge-deck model, made with **3 × S
 ## Run
 
 ```bash
-git clone https://github.com/ammarajmal/paper2b-sensors-analysis.git && cd paper2b-sensors-analysis
+git clone https://github.com/ammarajmal/bridge-deck-vibration-vision-analysis.git && cd bridge-deck-vibration-vision-analysis
 uv sync          # Python 3.12
 uv run pytest -q
 uv run bvp --help
